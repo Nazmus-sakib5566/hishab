@@ -10,6 +10,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { haptic, modalCardEntering, PressableScale } from '@/components/motion';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
 import { useLedger } from '@/context/LedgerContext';
 import type { ContactWithBalance } from '@/types/ledger';
@@ -30,10 +32,12 @@ export function AddContactModal({ visible, onClose, onCreated }: AddContactModal
   const handleSave = async () => {
     setError(null);
     if (!name.trim()) {
+      haptic('error');
       setError('কাস্টমারের নাম লিখুন।');
       return;
     }
     if (!phone.trim() || phone.replace(/\D/g, '').length < 6) {
+      haptic('error');
       setError('সঠিক মোবাইল নম্বর লিখুন।');
       return;
     }
@@ -43,6 +47,7 @@ export function AddContactModal({ visible, onClose, onCreated }: AddContactModal
       const contact = await createManualContact(name, phone);
       setName('');
       setPhone('');
+      haptic('success');
       onClose();
       onCreated?.(contact);
     } catch (err) {
@@ -55,7 +60,7 @@ export function AddContactModal({ visible, onClose, onCreated }: AddContactModal
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <View style={styles.modalCard}>
+        <Animated.View entering={modalCardEntering} style={styles.modalCard}>
           <View style={styles.header}>
             <Text style={styles.title}>নতুন কাস্টমার যোগ করুন</Text>
             <Pressable onPress={onClose} hitSlop={8}>
@@ -89,11 +94,11 @@ export function AddContactModal({ visible, onClose, onCreated }: AddContactModal
           />
 
           <View style={styles.actions}>
-            <Pressable style={styles.cancelBtn} onPress={onClose}>
+            <PressableScale style={styles.cancelBtn} onPress={onClose}>
               <Text style={styles.cancelBtnText}>বাতিল</Text>
-            </Pressable>
-            <Pressable
-              style={[styles.saveBtn, saving && styles.disabled]}
+            </PressableScale>
+            <PressableScale
+              style={styles.saveBtn}
               onPress={handleSave}
               disabled={saving}
             >
@@ -102,9 +107,9 @@ export function AddContactModal({ visible, onClose, onCreated }: AddContactModal
               ) : (
                 <Text style={styles.saveBtnText}>সংরক্ষণ করুন</Text>
               )}
-            </Pressable>
+            </PressableScale>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
   );

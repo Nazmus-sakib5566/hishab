@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { haptic } from '@/components/motion';
 import { Colors } from '@/constants/theme';
 
 function resolveIconColor(color: unknown): string {
@@ -10,8 +11,11 @@ function resolveIconColor(color: unknown): string {
 export default function TabLayout() {
   return (
     <Tabs
+      screenListeners={{ tabPress: () => haptic('selection') }}
       screenOptions={{
         headerShown: false,
+        animation: 'shift',
+        tabBarHideOnKeyboard: true,
         tabBarActiveTintColor: Colors.primaryBlue,
         tabBarInactiveTintColor: Colors.textMuted,
         tabBarStyle: {

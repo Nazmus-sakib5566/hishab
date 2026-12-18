@@ -2,17 +2,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import React, { useCallback, useState } from 'react';
 import {
-  ActivityIndicator,
-  FlatList,
   Modal,
   Platform,
-  Pressable,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeInSection, listItemEntering, PressableScale, Skeleton } from '@/components/motion';
 import { ThemedModal } from '@/components/ThemedModal';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -95,8 +94,14 @@ export default function CustomerLedgerScreen() {
 
   if (loading && !contact) {
     return (
-      <SafeAreaView style={styles.center}>
-        <ActivityIndicator size="large" color={Colors.primaryGreen} />
+      <SafeAreaView style={styles.safeArea}>
+        <View style={styles.skeletonWrap}>
+          <Skeleton style={{ height: 44, width: '60%' }} />
+          <Skeleton style={{ height: 150, borderRadius: 20 }} />
+          {[0, 1, 2, 3].map((i) => (
+            <Skeleton key={i} style={{ height: 64, borderRadius: 14 }} />
+          ))}
+        </View>
       </SafeAreaView>
     );
   }
@@ -105,9 +110,9 @@ export default function CustomerLedgerScreen() {
     return (
       <SafeAreaView style={styles.center}>
         <Text style={styles.notFound}>কাস্টমার পাওয়া যায়নি।</Text>
-        <Pressable style={styles.backFallback} onPress={() => router.back()}>
+        <PressableScale style={styles.backFallback} onPress={() => router.back()}>
           <Text style={styles.backFallbackText}>ফিরে যান</Text>
-        </Pressable>
+        </PressableScale>
       </SafeAreaView>
     );
   }
@@ -131,7 +136,9 @@ export default function CustomerLedgerScreen() {
     const isLast = index === transactions.length - 1;
 
     return (
-      <Pressable
+      <Animated.View entering={listItemEntering(index)}>
+      <PressableScale
+        scaleTo={0.98}
         style={styles.timelineRow}
         onPress={() => setSelectedTx(item)}
       >
@@ -173,7 +180,8 @@ export default function CustomerLedgerScreen() {
             <Ionicons name="chevron-forward" size={16} color={Colors.textLight} />
           </View>
         </View>
-      </Pressable>
+      </PressableScale>
+      </Animated.View>
     );
   };
 
@@ -181,9 +189,9 @@ export default function CustomerLedgerScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Top Bar */}
       <View style={styles.header}>
-        <Pressable style={styles.headerIcon} onPress={() => router.back()}>
+        <PressableScale style={styles.headerIcon} onPress={() => router.back()}>
           <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
-        </Pressable>
+        </PressableScale>
         <View style={styles.headerTitleWrap}>
           <Text style={styles.headerName} numberOfLines={1}>
             {contact.name}
@@ -192,13 +200,13 @@ export default function CustomerLedgerScreen() {
         </View>
 
         <View style={styles.headerActions}>
-          <Pressable
+          <PressableScale
             style={styles.headerIcon}
             onPress={() => callCustomerPhone(contact.phone)}
           >
             <Ionicons name="call-outline" size={20} color={Colors.textPrimary} />
-          </Pressable>
-          <Pressable
+          </PressableScale>
+          <PressableScale
             style={styles.headerIcon}
             onPress={() =>
               sendSmsReminder({
@@ -210,24 +218,24 @@ export default function CustomerLedgerScreen() {
             }
           >
             <Ionicons name="chatbox-ellipses-outline" size={20} color={Colors.textPrimary} />
-          </Pressable>
-          <Pressable style={styles.headerIcon} onPress={handleExportPdf}>
+          </PressableScale>
+          <PressableScale style={styles.headerIcon} onPress={handleExportPdf}>
             <Ionicons name="document-text-outline" size={20} color={Colors.primaryBlue} />
-          </Pressable>
-          <Pressable style={styles.headerIcon} onPress={() => setMenuVisible(true)}>
+          </PressableScale>
+          <PressableScale style={styles.headerIcon} onPress={() => setMenuVisible(true)}>
             <Ionicons name="ellipsis-vertical" size={19} color={Colors.textSecondary} />
-          </Pressable>
+          </PressableScale>
         </View>
       </View>
 
       {/* Balance Banner Card */}
-      <View style={[styles.balanceCard, { backgroundColor: cardBg }]}>
+      <FadeInSection delay={40} style={[styles.balanceCard, { backgroundColor: cardBg }]}>
         <View pointerEvents="none" style={styles.balanceSheen} />
         <Text style={styles.balanceLabel}>বর্তমান জের:</Text>
         <Text style={styles.balanceValue}>{balanceText}</Text>
 
         <View style={styles.bannerActions}>
-          <Pressable
+          <PressableScale
             style={styles.smsBtn}
             onPress={() =>
               sendSmsReminder({
@@ -240,28 +248,29 @@ export default function CustomerLedgerScreen() {
           >
             <Ionicons name="mail-outline" size={16} color={Colors.white} />
             <Text style={styles.smsBtnText}>তাগাদা পাঠান (SMS)</Text>
-          </Pressable>
+          </PressableScale>
 
-          <Pressable
+          <PressableScale
             style={styles.callBtn}
             onPress={() => callCustomerPhone(contact.phone)}
           >
             <Ionicons name="call-outline" size={16} color={Colors.textPrimary} />
             <Text style={styles.callBtnText}>কল করুন</Text>
-          </Pressable>
+          </PressableScale>
         </View>
-      </View>
+      </FadeInSection>
 
       {/* Timeline List */}
-      <FlatList
+      <Animated.FlatList
         data={transactions}
         keyExtractor={(item) => item.id}
         renderItem={renderTransaction}
+        itemLayoutAnimation={LinearTransition.duration(220)}
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           transactions.length > 0 ? (
             <Text style={styles.hintText}>* সংশোধন বা মুছতে যেকোনো এন্ট্রিতে ট্যাপ করুন</Text>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={
           <View style={styles.emptyBox}>
@@ -276,7 +285,7 @@ export default function CustomerLedgerScreen() {
 
       {/* Sticky Bottom Action Buttons */}
       <View style={styles.bottomBar}>
-        <Pressable
+        <PressableScale
           style={({ pressed }) => [
             styles.bottomBtn,
             { backgroundColor: Colors.primaryGreen },
@@ -290,9 +299,9 @@ export default function CustomerLedgerScreen() {
           }
         >
           <Text style={styles.bottomBtnText}>+ টাকা দিবে</Text>
-        </Pressable>
+        </PressableScale>
 
-        <Pressable
+        <PressableScale
           style={({ pressed }) => [
             styles.bottomBtn,
             { backgroundColor: Colors.primaryRed },
@@ -306,7 +315,7 @@ export default function CustomerLedgerScreen() {
           }
         >
           <Text style={styles.bottomBtnText}>− টাকা পাবে</Text>
-        </Pressable>
+        </PressableScale>
       </View>
 
       {/* Transaction Action Modal */}
@@ -436,15 +445,15 @@ export default function CustomerLedgerScreen() {
               placeholder="মোবাইল নম্বর"
             />
             <View style={styles.editActions}>
-              <Pressable
+              <PressableScale
                 style={styles.editCancelBtn}
                 onPress={() => setEditContactVisible(false)}
               >
                 <Text style={styles.editCancelText}>বাতিল</Text>
-              </Pressable>
-              <Pressable style={styles.editSaveBtn} onPress={handleSaveContactEdit}>
+              </PressableScale>
+              <PressableScale style={styles.editSaveBtn} onPress={handleSaveContactEdit}>
                 <Text style={styles.editSaveText}>সংরক্ষণ</Text>
-              </Pressable>
+              </PressableScale>
             </View>
           </View>
         </View>
@@ -467,6 +476,10 @@ const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
     backgroundColor: Colors.background,
+  },
+  skeletonWrap: {
+    padding: 16,
+    gap: 12,
   },
   center: {
     flex: 1,

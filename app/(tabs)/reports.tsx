@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
-  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -10,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeInSection, haptic, PressableScale } from '@/components/motion';
 import { DonutChart } from '@/components/DonutChart';
 import { ThemedModal } from '@/components/ThemedModal';
 import { Colors, Radius } from '@/constants/theme';
@@ -114,7 +114,7 @@ export default function ReportsScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         {/* Auto Phone Sync Card */}
-        <View style={styles.card}>
+        <FadeInSection delay={40} style={styles.card}>
           <View style={styles.syncRow}>
             <View style={styles.syncIcon}>
               <Ionicons name="checkmark-circle" size={24} color={Colors.primaryGreen} />
@@ -136,7 +136,7 @@ export default function ReportsScreen() {
             />
           </View>
 
-          <Pressable
+          <PressableScale
             style={styles.syncNowBtn}
             onPress={handleSyncNow}
             disabled={isSyncingContacts}
@@ -149,17 +149,17 @@ export default function ReportsScreen() {
                 <Text style={styles.syncNowText}>এখনই কন্টাক্ট সিঙ্ক করুন</Text>
               </>
             )}
-          </Pressable>
-        </View>
+          </PressableScale>
+        </FadeInSection>
 
         {/* Analytics Card */}
-        <View style={styles.card}>
+        <FadeInSection delay={100} style={styles.card}>
           <Text style={styles.sectionTitle}>Analytics</Text>
           <DonutChart
             receivable={summary.totalReceivable}
             payable={summary.totalPayable}
           />
-        </View>
+        </FadeInSection>
 
         {/* 3 Stats Cards */}
         <View style={styles.statsRow}>
@@ -184,7 +184,7 @@ export default function ReportsScreen() {
         </View>
 
         {/* Features List */}
-        <View style={styles.card}>
+        <FadeInSection delay={160} style={styles.card}>
           <Text style={styles.sectionTitle}>Features</Text>
 
           <View style={styles.featureRow}>
@@ -202,7 +202,7 @@ export default function ReportsScreen() {
 
           <View style={styles.divider} />
 
-          <Pressable
+          <PressableScale
             style={styles.featureRow}
             onPress={handleDownloadPdf}
             disabled={busyAction !== null}
@@ -216,11 +216,11 @@ export default function ReportsScreen() {
             ) : (
               <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
             )}
-          </Pressable>
+          </PressableScale>
 
           <View style={styles.divider} />
 
-          <Pressable
+          <PressableScale
             style={styles.featureRow}
             onPress={() => setBackupModalVisible(true)}
             disabled={busyAction !== null}
@@ -234,17 +234,17 @@ export default function ReportsScreen() {
             ) : (
               <Ionicons name="chevron-forward" size={18} color={Colors.textLight} />
             )}
-          </Pressable>
-        </View>
+          </PressableScale>
+        </FadeInSection>
 
         {/* Account Logout */}
-        <Pressable
+        <PressableScale
           style={({ pressed }) => [styles.logoutBtn, pressed && { opacity: 0.85 }]}
           onPress={() => setLogoutModalVisible(true)}
         >
           <Ionicons name="log-out-outline" size={18} color={Colors.primaryRedDark} />
           <Text style={styles.logoutText}>অ্যাকাউন্ট থেকে লগআউট</Text>
-        </Pressable>
+        </PressableScale>
       </ScrollView>
 
       {/* Backup Action Modal */}

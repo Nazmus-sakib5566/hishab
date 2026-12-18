@@ -1,11 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeInSection, haptic, PressableScale } from '@/components/motion';
 import { AddContactModal } from '@/components/AddContactModal';
 import { ThemedModal } from '@/components/ThemedModal';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
@@ -64,6 +64,10 @@ export default function AddTransactionScreen() {
   const [customDateInput, setCustomDateInput] = useState(txDate);
   const [addContactVisible, setAddContactVisible] = useState(false);
   const [errorModal, setErrorModal] = useState<{ title: string; message: string } | null>(null);
+
+  useEffect(() => {
+    if (errorModal) haptic('error');
+  }, [errorModal]);
   const [saving, setSaving] = useState(false);
 
   const selectedContact = useMemo(
@@ -146,6 +150,7 @@ export default function AddTransactionScreen() {
           transactionDate: txDate,
         });
       }
+      haptic('success');
       router.back();
     } catch (err) {
       setErrorModal({
@@ -173,9 +178,9 @@ export default function AddTransactionScreen() {
     <SafeAreaView style={styles.safeArea}>
       {/* Top Bar */}
       <View style={styles.header}>
-        <Pressable style={styles.backBtn} onPress={() => router.back()} hitSlop={8}>
+        <PressableScale style={styles.backBtn} onPress={() => router.back()} hitSlop={8}>
           <Ionicons name="arrow-back" size={22} color={Colors.textPrimary} />
-        </Pressable>
+        </PressableScale>
         <Text style={styles.headerTitle}>
           {isEditMode ? 'লেনদেন সংশোধন করুন' : 'টাকা যোগ করুন'}
         </Text>
@@ -196,7 +201,7 @@ export default function AddTransactionScreen() {
         ) : contacts.length > 0 ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pickerRow}>
             {contacts.map((c) => (
-              <Pressable
+              <PressableScale
                 key={c.id}
                 style={[
                   styles.contactChip,
@@ -212,22 +217,22 @@ export default function AddTransactionScreen() {
                 >
                   {c.name}
                 </Text>
-              </Pressable>
+              </PressableScale>
             ))}
           </ScrollView>
         ) : (
-          <Pressable
+          <PressableScale
             style={styles.emptyContactBanner}
             onPress={() => setAddContactVisible(true)}
           >
             <Ionicons name="person-add-outline" size={18} color={Colors.primaryBlueDark} />
             <Text style={styles.emptyContactBannerText}>প্রথমে একজন কাস্টমার যোগ করুন</Text>
-          </Pressable>
+          </PressableScale>
         )}
 
         {/* Segmented Type Toggle */}
         <View style={styles.segmentWrap}>
-          <Pressable
+          <PressableScale
             style={[
               styles.segmentBtn,
               isReceived && { backgroundColor: Colors.primaryGreen },
@@ -237,8 +242,8 @@ export default function AddTransactionScreen() {
             <Text style={[styles.segmentText, isReceived && styles.segmentTextActive]}>
               দিবে / পেলাম (+)
             </Text>
-          </Pressable>
-          <Pressable
+          </PressableScale>
+          <PressableScale
             style={[
               styles.segmentBtn,
               !isReceived && { backgroundColor: Colors.primaryRed },
@@ -248,7 +253,7 @@ export default function AddTransactionScreen() {
             <Text style={[styles.segmentText, !isReceived && styles.segmentTextActive]}>
               পাবে / দিলাম (-)
             </Text>
-          </Pressable>
+          </PressableScale>
         </View>
 
         {/* Amount Display */}
@@ -282,13 +287,13 @@ export default function AddTransactionScreen() {
           />
           <View style={styles.presetsRow}>
             {NOTE_PRESETS[txType].map((preset) => (
-              <Pressable
+              <PressableScale
                 key={preset}
                 style={styles.presetChip}
                 onPress={() => setNote(preset)}
               >
                 <Text style={styles.presetText}>{preset}</Text>
-              </Pressable>
+              </PressableScale>
             ))}
           </View>
         </View>
@@ -296,7 +301,7 @@ export default function AddTransactionScreen() {
         {/* Date Picker Row */}
         <View style={styles.fieldWrap}>
           <Text style={styles.fieldLabel}>তারিখ</Text>
-          <Pressable
+          <PressableScale
             style={styles.dateRow}
             onPress={() => {
               setCustomDateInput(txDate);
@@ -305,7 +310,7 @@ export default function AddTransactionScreen() {
           >
             <Text style={styles.dateText}>{formatBanglaDate(txDate)}</Text>
             <Ionicons name="calendar-outline" size={20} color={Colors.textMuted} />
-          </Pressable>
+          </PressableScale>
         </View>
       </ScrollView>
 
@@ -315,7 +320,7 @@ export default function AddTransactionScreen() {
           {KEYPAD_ROWS.map((row, rowIndex) => (
             <View key={rowIndex} style={styles.keypadRow}>
               {row.map((key) => (
-                <Pressable
+                <PressableScale
                   key={key}
                   style={({ pressed }) => [
                     styles.keyBtn,
@@ -328,13 +333,13 @@ export default function AddTransactionScreen() {
                   ) : (
                     <Text style={styles.keyText}>{key}</Text>
                   )}
-                </Pressable>
+                </PressableScale>
               ))}
             </View>
           ))}
         </View>
 
-        <Pressable
+        <PressableScale
           style={({ pressed }) => [
             styles.saveBtn,
             { backgroundColor: accentColor },
@@ -351,7 +356,7 @@ export default function AddTransactionScreen() {
               {isEditMode ? 'আপডেট করুন (Update Entry)' : 'সংরক্ষণ করুন (Save Entry)'}
             </Text>
           )}
-        </Pressable>
+        </PressableScale>
       </View>
 
       {/* Date Modal */}
@@ -365,7 +370,7 @@ export default function AddTransactionScreen() {
           <View style={styles.modalCard}>
             <Text style={styles.modalTitle}>তারিখ নির্বাচন করুন</Text>
             <View style={styles.quickDatesRow}>
-              <Pressable
+              <PressableScale
                 style={styles.quickDateChip}
                 onPress={() => {
                   setTxDate(getIsoDateOffset(0));
@@ -373,8 +378,8 @@ export default function AddTransactionScreen() {
                 }}
               >
                 <Text style={styles.quickDateText}>আজ</Text>
-              </Pressable>
-              <Pressable
+              </PressableScale>
+              <PressableScale
                 style={styles.quickDateChip}
                 onPress={() => {
                   setTxDate(getIsoDateOffset(-1));
@@ -382,7 +387,7 @@ export default function AddTransactionScreen() {
                 }}
               >
                 <Text style={styles.quickDateText}>গতকাল</Text>
-              </Pressable>
+              </PressableScale>
             </View>
 
             <Text style={styles.modalLabel}>অথবা তারিখ লিখুন (YYYY-MM-DD)</Text>
@@ -394,15 +399,15 @@ export default function AddTransactionScreen() {
             />
 
             <View style={styles.modalActions}>
-              <Pressable
+              <PressableScale
                 style={styles.modalCancel}
                 onPress={() => setDateModalVisible(false)}
               >
                 <Text style={styles.modalCancelText}>বাতিল</Text>
-              </Pressable>
-              <Pressable style={styles.modalConfirm} onPress={applyCustomDate}>
+              </PressableScale>
+              <PressableScale style={styles.modalConfirm} onPress={applyCustomDate}>
                 <Text style={styles.modalConfirmText}>ঠিক আছে</Text>
-              </Pressable>
+              </PressableScale>
             </View>
           </View>
         </View>

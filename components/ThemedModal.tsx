@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { modalCardEntering, PressableScale } from '@/components/motion';
 import { Colors, Radius } from '@/constants/theme';
 
 export interface ModalAction {
@@ -36,6 +38,7 @@ export function ThemedModal({
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose}>
+        <Animated.View entering={modalCardEntering} style={styles.cardWrap}>
         <Pressable style={styles.card} onPress={(e) => e.stopPropagation()}>
           <View style={styles.headerRow}>
             {icon && (
@@ -58,14 +61,15 @@ export function ThemedModal({
               const isDanger = action.variant === 'danger';
               const isCancel = action.variant === 'cancel';
               return (
-                <Pressable
+                <PressableScale
+                  scaleTo={0.97}
+                  hapticKind={isDanger ? 'warning' : 'light'}
                   key={idx}
-                  style={({ pressed }) => [
+                  style={[
                     styles.actionBtn,
                     isPrimary && styles.btnPrimary,
                     isDanger && styles.btnDanger,
                     isCancel && styles.btnCancel,
-                    pressed && styles.btnPressed,
                   ]}
                   onPress={action.onPress}
                 >
@@ -78,11 +82,12 @@ export function ThemedModal({
                   >
                     {action.label}
                   </Text>
-                </Pressable>
+                </PressableScale>
               );
             })}
           </View>
         </Pressable>
+        </Animated.View>
       </Pressable>
     </Modal>
   );
@@ -95,6 +100,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
+  },
+  cardWrap: {
+    width: '100%',
+    maxWidth: 380,
   },
   card: {
     width: '100%',

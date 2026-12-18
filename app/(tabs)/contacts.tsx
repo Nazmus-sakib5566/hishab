@@ -3,7 +3,6 @@ import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   Platform,
   Pressable,
   StyleSheet,
@@ -11,8 +10,10 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AddContactModal } from '@/components/AddContactModal';
+import { FadeInSection, listItemEntering, PressableScale } from '@/components/motion';
 import { ThemedModal } from '@/components/ThemedModal';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
 import { useLedger } from '@/context/LedgerContext';
@@ -50,8 +51,10 @@ export default function ContactsScreen() {
     }
   };
 
-  const renderContact = ({ item }: { item: ContactWithBalance }) => (
-    <Pressable
+  const renderContact = ({ item, index }: { item: ContactWithBalance; index: number }) => (
+    <Animated.View entering={listItemEntering(index)}>
+    <PressableScale
+      scaleTo={0.98}
       style={styles.row}
       onPress={() => router.push(`/customer/${item.id}`)}
     >
@@ -86,25 +89,26 @@ export default function ContactsScreen() {
         </Text>
         <Ionicons name="chevron-forward" size={16} color={Colors.textLight} />
       </View>
-    </Pressable>
+    </PressableScale>
+    </Animated.View>
   );
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
+      <FadeInSection style={styles.header}>
         <View>
           <Text style={styles.title}>কন্টাক্ট তালিকা</Text>
           <Text style={styles.subtitle}>
             মোট {toBanglaDigits(contacts.length)} জন কাস্টমার সংরক্ষিত
           </Text>
         </View>
-        <Pressable style={styles.addBtn} onPress={() => setModalVisible(true)}>
+        <PressableScale scaleTo={0.94} style={styles.addBtn} onPress={() => setModalVisible(true)}>
           <Ionicons name="add" size={18} color={Colors.white} />
           <Text style={styles.addBtnText}>যোগ করুন</Text>
-        </Pressable>
-      </View>
+        </PressableScale>
+      </FadeInSection>
 
-      <View style={styles.syncCard}>
+      <FadeInSection delay={60} style={styles.syncCard}>
         <View style={styles.syncLeft}>
           <Ionicons name="phone-portrait-outline" size={22} color={Colors.primaryGreenDark} />
           <View style={styles.syncTextWrap}>
@@ -112,7 +116,8 @@ export default function ContactsScreen() {
             <Text style={styles.syncDesc}>ফোনের কন্টাক্ট নম্বরগুলো অফলাইনে যুক্ত করুন</Text>
           </View>
         </View>
-        <Pressable
+        <PressableScale
+          scaleTo={0.94}
           style={styles.syncBtn}
           onPress={handleSync}
           disabled={isSyncingContacts}
@@ -122,8 +127,8 @@ export default function ContactsScreen() {
           ) : (
             <Text style={styles.syncBtnText}>সিঙ্ক করুন</Text>
           )}
-        </Pressable>
-      </View>
+        </PressableScale>
+      </FadeInSection>
 
       <View style={styles.searchWrap}>
         <Ionicons name="search" size={18} color={Colors.textMuted} />
@@ -136,10 +141,12 @@ export default function ContactsScreen() {
         />
       </View>
 
-      <FlatList
+      <Animated.FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={renderContact}
+        itemLayoutAnimation={LinearTransition.duration(220)}
+        keyboardDismissMode="on-drag"
         contentContainerStyle={styles.listContent}
         ListEmptyComponent={
           <View style={styles.emptyBox}>

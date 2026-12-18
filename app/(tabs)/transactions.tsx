@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useMemo, useState } from 'react';
 import {
-  FlatList,
   Platform,
   Pressable,
   RefreshControl,
@@ -11,13 +10,26 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import Animated, { LinearTransition } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  FadeInSection,
+  listItemEntering,
+  PressableScale,
+  SegmentedTabs,
+} from '@/components/motion';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
 import { useLedger } from '@/context/LedgerContext';
 import type { TransactionWithContact } from '@/types/ledger';
 import { formatBanglaDate, formatTaka } from '@/utils/formatters';
 
 type TxFilter = 'ALL' | 'RECEIVED' | 'GAVE';
+
+const FILTER_OPTIONS = [
+  { key: 'ALL', label: 'সব লেনদেন' },
+  { key: 'RECEIVED', label: 'পেলাম (+)' },
+  { key: 'GAVE', label: 'দিলাম (-)' },
+] as const;
 
 export default function TransactionsScreen() {
   const router = useRouter();
@@ -39,19 +51,22 @@ export default function TransactionsScreen() {
     });
   }, [recentTransactions, filter, query]);
 
-  const renderItem = ({ item }: { item: TransactionWithContact }) => {
+  const renderItem = ({ item, index }: { item: TransactionWithContact; index: number }) => {
     const isReceived = item.type === 'RECEIVED';
     return (
-      <Pressable
+      <Animated.View entering={listItemEntering(index)}>
+      <PressableScale
+        scaleTo={0.98}
         style={styles.txCard}
         onPress={() => router.push(`/customer/${item.contactId}`)}
       >
-        <View
-          style={[
-            styles.dot,
-            { backgroundColor: isReceived ? Colors.primaryGreen : Colors.primaryRed },
-          ]}
-        />
+        <View style={[styles.txIcon, isReceived ? styles.pillGreen : styles.pillRed]}>
+          <Ionicons
+            name={isReceived ? 'arrow-down' : 'arrow-up'}
+            size={18}
+            color={isReceived ? Colors.primaryGreenDark : Colors.primaryRedDark}
+          />
+        </View>
         <View style={styles.txBody}>
           <Text style={styles.txName} numberOfLines={1}>
             {item.contactName}
@@ -80,16 +95,17 @@ export default function TransactionsScreen() {
           </View>
           <Text style={styles.txTypeHint}>{isReceived ? 'পেলাম' : 'দিলাম'}</Text>
         </View>
-      </Pressable>
+      </PressableScale>
+      </Animated.View>
     );
   };
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.header}>
+      <FadeInSection style={styles.header}>
         <Text style={styles.title}>সকল লেনদেন</Text>
         <Text style={styles.subtitle}>সাম্প্রতিক জমা ও খরচের হিসাব</Text>
-      </View>
+      </FadeInSection>
 
       <View style={styles.searchWrap}>
         <Ionicons name="search" size={18} color={Colors.textMuted} />
@@ -102,31 +118,22 @@ export default function TransactionsScreen() {
         />
       </View>
 
-      <View style={styles.filterRow}>
-        {(
-          [
-            { key: 'ALL', label: 'সব লেনদেন' },
-            { key: 'RECEIVED', label: 'দিবে / পেলাম (+)' },
-            { key: 'GAVE', label: 'পাবে / দিলাম (-)' },
-          ] as const
-        ).map((tab) => {
-          const active = filter === tab.key;
-          return (
-            <Pressable
-              key={tab.key}
-              style={[styles.chip, active && styles.chipActive]}
-              onPress={() => setFilter(tab.key)}
-            >
-              <Text style={[styles.chipText, active && styles.chipTextActive]}>{tab.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SegmentedTabs
+        variant="pill"
+        options={FILTER_OPTIONS}
+        value={filter}
+        onChange={setFilter}
+        activeColor={Colors.primaryBlue}
+        inactiveColor={Colors.textMuted}
+        style={styles.filterRow}
+      />
 
-      <FlatList
+      <Animated.FlatList
         data={filtered}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
+        itemLayoutAnimation={LinearTransition.duration(220)}
+        keyboardDismissMode="on-drag"
         contentContainerStyle={styles.listContent}
         refreshControl={
           <RefreshControl
@@ -187,30 +194,8 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
   },
   filterRow: {
-    flexDirection: 'row',
-    gap: 8,
-    paddingHorizontal: 16,
+    marginHorizontal: 16,
     marginVertical: 12,
-  },
-  chip: {
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: Radius.full,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  chipActive: {
-    backgroundColor: Colors.primaryBlue,
-    borderColor: Colors.primaryBlue,
-  },
-  chipText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: Colors.textSecondary,
-  },
-  chipTextActive: {
-    color: Colors.white,
   },
   listContent: {
     paddingHorizontal: 16,
@@ -227,10 +212,12 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
     gap: 12,
   },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: Radius.full,
+  txIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   txBody: {
     flex: 1,

@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Link, useRouter } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeInSection, haptic, PressableScale } from '@/components/motion';
 import { MintBackdrop } from '@/components/MintBackdrop';
 import { Colors, webInputStyle } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -25,8 +26,13 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(null);
+
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (errorMessage) haptic('error');
+  }, [errorMessage]);
 
   const handleLogin = async () => {
     setErrorMessage(null);
@@ -57,21 +63,21 @@ export default function LoginScreen() {
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={styles.brandHeader}>
+            <FadeInSection delay={0} style={styles.brandHeader}>
               <View style={styles.logoBadge}>
                 <Ionicons name="book" size={28} color={Colors.white} />
               </View>
               <Text style={styles.appName}>হিসাবখাতা</Text>
-            </View>
+            </FadeInSection>
 
-            <View style={styles.card}>
+            <FadeInSection delay={90} style={styles.card}>
               <Text style={styles.cardTitle}>লগইন</Text>
 
               {errorMessage && (
-                <View style={styles.errorBox}>
+                <FadeInSection delay={0} style={styles.errorBox}>
                   <Ionicons name="alert-circle" size={17} color={Colors.primaryRed} />
                   <Text style={styles.errorText}>{errorMessage}</Text>
-                </View>
+                </FadeInSection>
               )}
 
               <View style={styles.fieldGroup}>
@@ -127,17 +133,17 @@ export default function LoginScreen() {
                     onSubmitEditing={handleLogin}
                     returnKeyType="done"
                   />
-                  <Pressable onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
+                  <PressableScale onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
                     <Ionicons
                       name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                       size={19}
                       color={Colors.textMuted}
                     />
-                  </Pressable>
+                  </PressableScale>
                 </View>
               </View>
 
-              <Pressable
+              <PressableScale
                 style={[styles.primaryButton, submitting && styles.buttonDisabled]}
                 onPress={handleLogin}
                 disabled={submitting}
@@ -153,7 +159,7 @@ export default function LoginScreen() {
                     </View>
                   </View>
                 )}
-              </Pressable>
+              </PressableScale>
 
               <View style={styles.footerRow}>
                 <Link href="/(auth)/register" asChild>
@@ -162,7 +168,7 @@ export default function LoginScreen() {
                   </Pressable>
                 </Link>
               </View>
-            </View>
+            </FadeInSection>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>

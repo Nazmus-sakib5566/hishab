@@ -5,7 +5,6 @@ import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,6 +12,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { FadeInSection, haptic, PressableScale } from '@/components/motion';
 import { MintBackdrop } from '@/components/MintBackdrop';
 import { Colors, Radius, webInputStyle } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
@@ -37,6 +37,10 @@ export default function RegisterScreen() {
   const [resendSeconds, setResendSeconds] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (errorMessage) haptic('error');
+  }, [errorMessage]);
 
   useEffect(() => {
     if (resendSeconds <= 0) return;
@@ -127,9 +131,9 @@ export default function RegisterScreen() {
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
           >
-            <View style={styles.card}>
+            <FadeInSection delay={60} style={styles.card}>
               <View style={styles.cardHeader}>
-                <Pressable
+                <PressableScale
                   style={styles.backButton}
                   onPress={() => {
                     if (step === 'otp') {
@@ -141,17 +145,17 @@ export default function RegisterScreen() {
                   }}
                 >
                   <Ionicons name="arrow-back" size={18} color="#334155" />
-                </Pressable>
+                </PressableScale>
                 <Text style={styles.cardTitle}>
                   {step === 'form' ? 'নতুন অ্যাকাউন্ট' : 'ইমেইল OTP যাচাই'}
                 </Text>
               </View>
 
               {errorMessage && (
-                <View style={styles.errorBox}>
+                <FadeInSection delay={0} style={styles.errorBox}>
                   <Ionicons name="alert-circle" size={17} color={Colors.primaryRed} />
                   <Text style={styles.errorText}>{errorMessage}</Text>
-                </View>
+                </FadeInSection>
               )}
 
               {step === 'form' ? (
@@ -217,13 +221,13 @@ export default function RegisterScreen() {
                         onFocus={() => setFocusedField('password')}
                         onBlur={() => setFocusedField((prev) => (prev === 'password' ? null : prev))}
                       />
-                      <Pressable onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
+                      <PressableScale onPress={() => setShowPassword((prev) => !prev)} hitSlop={8}>
                         <Ionicons
                           name={showPassword ? 'eye-off-outline' : 'eye-outline'}
                           size={19}
                           color={Colors.textMuted}
                         />
-                      </Pressable>
+                      </PressableScale>
                     </View>
                   </View>
 
@@ -250,7 +254,7 @@ export default function RegisterScreen() {
                     </View>
                   </View>
 
-                  <Pressable
+                  <PressableScale
                     style={[styles.primaryButton, submitting && styles.buttonDisabled]}
                     onPress={handleSendOtp}
                     disabled={submitting}
@@ -266,7 +270,7 @@ export default function RegisterScreen() {
                         </View>
                       </View>
                     )}
-                  </Pressable>
+                  </PressableScale>
                 </>
               ) : (
                 <>
@@ -283,12 +287,12 @@ export default function RegisterScreen() {
                           আপনার কোড: <Text style={styles.demoCode}>{demoOtpHint}</Text>
                         </Text>
                       </View>
-                      <Pressable
+                      <PressableScale
                         style={styles.fillDemoBtn}
                         onPress={() => setOtpCode(demoOtpHint)}
                       >
                         <Text style={styles.fillDemoBtnText}>কোড বসান</Text>
-                      </Pressable>
+                      </PressableScale>
                     </View>
                   )}
 
@@ -302,7 +306,7 @@ export default function RegisterScreen() {
                     onChangeText={(text) => setOtpCode(text.replace(/\D/g, ''))}
                   />
 
-                  <Pressable
+                  <PressableScale
                     style={[styles.primaryButton, submitting && styles.buttonDisabled]}
                     onPress={handleVerifyAndCreate}
                     disabled={submitting}
@@ -318,7 +322,7 @@ export default function RegisterScreen() {
                         </View>
                       </View>
                     )}
-                  </Pressable>
+                  </PressableScale>
 
                   <View style={styles.resendRow}>
                     {resendSeconds > 0 ? (
@@ -326,14 +330,14 @@ export default function RegisterScreen() {
                         পুনরায় কোড পাঠানো যাবে {toBanglaDigits(resendSeconds)} সেকেন্ড পর
                       </Text>
                     ) : (
-                      <Pressable onPress={handleSendOtp} disabled={submitting}>
+                      <PressableScale onPress={handleSendOtp} disabled={submitting}>
                         <Text style={styles.resendLink}>আবার OTP পাঠান</Text>
-                      </Pressable>
+                      </PressableScale>
                     )}
                   </View>
                 </>
               )}
-            </View>
+            </FadeInSection>
           </ScrollView>
         </KeyboardAvoidingView>
       </SafeAreaView>
